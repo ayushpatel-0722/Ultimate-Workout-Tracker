@@ -1,30 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:ultimateworkouttracker/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ultimateworkouttracker/app.dart';
+import 'package:ultimateworkouttracker/core/di/injection.dart';
+import 'package:ultimateworkouttracker/core/routes/app_routes.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() async {
+    await getIt.reset();
+    SharedPreferences.setMockInitialValues({});
+    await configureDependencies();
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  tearDown(() async {
+    await getIt.reset();
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('GymTrackerApp renders Home screen and opens Drawer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const GymTrackerApp(initialRoute: AppRoutes.home),
+    );
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Home Workout Logger'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Manage Routines'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('All Exercises'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
+    expect(find.text('My Body'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byType(Drawer), findsOneWidget);
   });
 }
